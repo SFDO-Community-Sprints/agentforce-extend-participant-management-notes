@@ -1,0 +1,56 @@
+{
+  "unevaluatedProperties" : false,
+  "properties" : {
+    "accountId" : {
+      "title" : "Account ID",
+      "description" : "The ID of the account that’s associated with the client or partner who attended the interaction.",
+      "lightning:type" : "lightning__recordIdType",
+      "lightning:isPII" : false,
+      "copilotAction:isUserInput" : false
+    },
+    "interactionId" : {
+      "title" : "Interaction ID",
+      "description" : "The ID of the interaction that’s associated with the interaction summary record.",
+      "lightning:type" : "lightning__recordIdType",
+      "lightning:isPII" : false,
+      "copilotAction:isUserInput" : false
+    },
+    "meetingNotes" : {
+      "title" : "Meeting Notes",
+      "description" : "The details of the client interaction that’s associated with the interaction summary record.",
+      "lightning:type" : "lightning__textType",
+      "lightning:isPII" : false,
+      "copilotAction:isUserInput" : false
+    },
+    "nextSteps" : {
+      "title" : "Next Steps",
+      "description" : "The next steps that were decided during the interaction.",
+      "lightning:type" : "lightning__textType",
+      "lightning:isPII" : false,
+      "copilotAction:isUserInput" : false
+    },
+    "title" : {
+      "title" : "Title",
+      "description" : "The interaction summary title of the interaction summary record.",
+      "lightning:type" : "lightning__textType",
+      "lightning:isPII" : false,
+      "copilotAction:isUserInput" : false
+    },
+    "accountPlanObjectiveId" : {
+      "title" : "Account Plan Objective Id",
+      "description" : "The ID of the account plan objective that’s associated with the interaction summary record.",
+      "lightning:type" : "lightning__recordIdType",
+      "lightning:isPII" : false,
+      "copilotAction:isUserInput" : false
+    },
+    "relatedRecordId" : {
+      "title" : "Related Record ID",
+      "description" : "The ID of the record that’s associated with the interaction record.",
+      "lightning:type" : "lightning__recordIdType",
+      "lightning:isPII" : false,
+      "copilotAction:isUserInput" : false
+    }
+  },
+  "lightning:type" : "lightning__objectType",
+  "lightning:textIndexed" : true
+}

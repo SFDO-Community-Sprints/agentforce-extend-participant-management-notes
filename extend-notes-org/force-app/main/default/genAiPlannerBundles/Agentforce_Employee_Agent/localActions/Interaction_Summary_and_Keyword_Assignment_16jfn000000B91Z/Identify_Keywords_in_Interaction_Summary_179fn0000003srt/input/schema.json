@@ -1,0 +1,18 @@
+{
+  "required" : [ "Input:Interaction_Summary_Record" ],
+  "unevaluatedProperties" : false,
+  "properties" : {
+    "Input:Interaction_Summary_Record" : {
+      "title" : "Interaction Summary Record",
+      "description" : "The interaction summary record",
+      "lightning:type" : "lightning__recordInfoType",
+      "lightning:sObjectInfo" : {
+        "apiName" : "InteractionSummary"
+      },
+      "lightning:isPII" : false,
+      "copilotAction:isUserInput" : true
+    }
+  },
+  "lightning:type" : "lightning__objectType",
+  "lightning:textIndexed" : true
+}

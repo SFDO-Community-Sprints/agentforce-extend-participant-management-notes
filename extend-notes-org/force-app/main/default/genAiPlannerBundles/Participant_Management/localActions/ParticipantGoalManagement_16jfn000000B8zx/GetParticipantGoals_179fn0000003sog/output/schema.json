@@ -1,0 +1,19 @@
+{
+  "unevaluatedProperties" : false,
+  "properties" : {
+    "assignedGoals" : {
+      "title" : "{!$Label.GetParticipantGoalsAction.AssignedGoalsTitle}",
+      "description" : "{!$Label.GetParticipantGoalsAction.AssignedGoalsDescription}",
+      "items" : {
+        "lightning:type" : "lightning__textType"
+      },
+      "lightning:type" : "lightning__listType",
+      "einstein:description" : "A list of JSON strings containing the 18-digit ID of the Goal Assignment and the calculated goal name. The calculated goal name is the CustomGoalName, if found. If the CustomGoalName isn’t found, the formula uses the GoalDefinitionName.",
+      "lightning:isPII" : false,
+      "copilotAction:isDisplayable" : false,
+      "copilotAction:isUsedByPlanner" : true
+    }
+  },
+  "lightning:type" : "lightning__objectType",
+  "lightning:textIndexed" : true
+}

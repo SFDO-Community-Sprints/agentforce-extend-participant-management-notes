@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<GenAiPromptTemplate xmlns="http://soap.sforce.com/2006/04/metadata">
+    <activeVersionIdentifier>sfeg2BH5h/vNi+DEP3XbVrizp/SqddxcoOX6/vVrs54=_1</activeVersionIdentifier>
+    <description>Test to obtain an interaction summary record based on user input.</description>
+    <developerName>Get_An_Interaction_Summary_Record</developerName>
+    <masterLabel>Get An Interaction Summary Record</masterLabel>
+    <templateVersions>
+        <content>Ask the user to provide the title of an interaction summary record. Use the input provided by the user to search for records with the matching title. If more than one matching record exists, ask the user to pick the correct record.
+</content>
+        <primaryModel>sfdc_ai__DefaultOpenAIGPT4OmniMini</primaryModel>
+        <status>Published</status>
+        <versionIdentifier>sfeg2BH5h/vNi+DEP3XbVrizp/SqddxcoOX6/vVrs54=_1</versionIdentifier>
+    </templateVersions>
+    <type>einstein_gpt__flex</type>
+    <visibility>Global</visibility>
+</GenAiPromptTemplate>

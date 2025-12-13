@@ -1,0 +1,35 @@
+{
+  "required" : [ "Input:ParticipantAccount", "Input:MeetingSummary", "Input:MeetingDateAndTime" ],
+  "unevaluatedProperties" : false,
+  "properties" : {
+    "Input:ParticipantAccount" : {
+      "title" : "{!$Label.PrepareParticipantNotesAction.InputParticipantAccountLabel}",
+      "description" : "{!$Label.PrepareParticipantNotesAction.InputParticipantAccountDesc}",
+      "lightning:type" : "lightning__recordInfoType",
+      "einstein:description" : "The account record in the context of the meeting. If the account record isn’t found, use the IdentifyRecordByName action to get the Account ID or request additional details from the user to find the record.",
+      "lightning:sObjectInfo" : {
+        "apiName" : "Account"
+      },
+      "lightning:isPII" : false,
+      "copilotAction:isUserInput" : true
+    },
+    "Input:MeetingSummary" : {
+      "title" : "{!$Label.PrepareParticipantNotesAction.InputMeetingSummaryLabel}",
+      "description" : "{!$Label.PrepareParticipantNotesAction.InputMeetingSummaryDesc}",
+      "lightning:type" : "lightning__textType",
+      "einstein:description" : "The summary of the meeting or notes of what happened in the interaction with the participant or client.",
+      "lightning:isPII" : false,
+      "copilotAction:isUserInput" : true
+    },
+    "Input:MeetingDateAndTime" : {
+      "title" : "{!$Label.PrepareParticipantNotesAction.InputParticipantMeetingDateAndTimeLabel}",
+      "description" : "{!$Label.PrepareParticipantNotesAction.InputParticipantMeetingDateAndTimeDesc}",
+      "lightning:type" : "lightning__dateTimeStringType",
+      "einstein:description" : "The date and time of the meeting.",
+      "lightning:isPII" : false,
+      "copilotAction:isUserInput" : true
+    }
+  },
+  "lightning:type" : "lightning__objectType",
+  "lightning:textIndexed" : true
+}

@@ -1,0 +1,27 @@
+{
+  "required" : [ "referralRecord" ],
+  "unevaluatedProperties" : false,
+  "properties" : {
+    "referralRecord" : {
+      "title" : "{!$Label.CreateReferralAction.ReferralRecordTitle}",
+      "description" : "{!$Label.CreateReferralAction.ReferralRecordDescription}",
+      "lightning:type" : "lightning__recordInfoType",
+      "einstein:description" : "The referral record from the user's input.",
+      "lightning:sObjectInfo" : {
+        "apiName" : "Referral"
+      },
+      "lightning:isPII" : false,
+      "copilotAction:isUserInput" : true
+    },
+    "userId" : {
+      "title" : "{!$Label.CreateReferralAction.UserIdTitle}",
+      "description" : "{!$Label.CreateReferralAction.UserIdDescription}",
+      "lightning:type" : "lightning__recordIdType",
+      "einstein:description" : "The ID of the referrer.",
+      "lightning:isPII" : false,
+      "copilotAction:isUserInput" : true
+    }
+  },
+  "lightning:type" : "lightning__objectType",
+  "lightning:textIndexed" : true
+}

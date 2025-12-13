@@ -1,0 +1,26 @@
+{
+  "required" : [ "InteractionSummaryid", "Keywords" ],
+  "unevaluatedProperties" : false,
+  "properties" : {
+    "InteractionSummaryid" : {
+      "title" : "InteractionSummaryid",
+      "description" : "The ID of the interaction summary that is being tagged with the keywords.",
+      "lightning:type" : "lightning__textType",
+      "lightning:isPII" : false,
+      "copilotAction:isUserInput" : false
+    },
+    "Keywords" : {
+      "title" : "Keywords",
+      "description" : "The list of keywords to be used for tagging.",
+      "maxItems" : 2000,
+      "items" : {
+        "lightning:type" : "lightning__textType"
+      },
+      "lightning:type" : "lightning__listType",
+      "lightning:isPII" : false,
+      "copilotAction:isUserInput" : false
+    }
+  },
+  "lightning:type" : "lightning__objectType",
+  "lightning:textIndexed" : true
+}

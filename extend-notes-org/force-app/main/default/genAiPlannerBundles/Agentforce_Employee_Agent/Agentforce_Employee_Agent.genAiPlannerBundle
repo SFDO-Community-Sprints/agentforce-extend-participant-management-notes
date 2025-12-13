@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<GenAiPlannerBundle xmlns="http://soap.sforce.com/2006/04/metadata" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+    <description>Automate common business tasks and assist users in their flow of work. Agentforce Employee Agent can search knowledge articles and other data sources. Customize it further to meet your employees’ business needs.</description>
+    <localActionLinks>
+        <genAiFunctionName>AnswerQuestionsWithKnowledge_16jfn000000B91Z</genAiFunctionName>
+    </localActionLinks>
+    <localTopicLinks>
+        <genAiPluginName>Interaction_Summary_and_Keyword_Assignment_16jfn000000B91Z</genAiPluginName>
+    </localTopicLinks>
+    <localTopics>
+        <fullName>Interaction_Summary_and_Keyword_Assignment_16jfn000000B91Z</fullName>
+        <aiPluginUtterances>
+            <developerName>utterance_1</developerName>
+            <language xsi:nil="true"/>
+            <masterLabel>Utterance 1</masterLabel>
+            <utterance>Analyze this interaction summary</utterance>
+        </aiPluginUtterances>
+        <canEscalate>false</canEscalate>
+        <description>This topic involves finding interaction summary records, identifying keywords in meeting note text, and creating keyword assignment records.</description>
+        <developerName>Interaction_Summary_and_Keyword_Assignment_16jfn000000B91Z</developerName>
+        <genAiPluginInstructions>
+            <description>Search for interaction summary records using provided identifiers or criteria.</description>
+            <developerName>instruction_1</developerName>
+            <language xsi:nil="true"/>
+            <masterLabel>Instruction 1</masterLabel>
+            <sortOrder>1</sortOrder>
+        </genAiPluginInstructions>
+        <genAiPluginInstructions>
+            <description>Use the action called &quot;Identify Keywords in Interaction Summary&quot; to analyze meeting note text to identify relevant keywords based on context and content. Provide the user with a clear list of the keywords that you think match this interaction summary and ask them to confirm before creating the keyword assignment records.</description>
+            <developerName>instruction_2</developerName>
+            <language xsi:nil="true"/>
+            <masterLabel>Instruction 2</masterLabel>
+            <sortOrder>2</sortOrder>
+        </genAiPluginInstructions>
+        <genAiPluginInstructions>
+            <description>Create keyword assignment records using the &quot;Create Keyword Assignment: with the extracted keywords and link them to the appropriate interaction summaries.</description>
+            <developerName>instruction_3</developerName>
+            <language xsi:nil="true"/>
+            <masterLabel>Instruction 3</masterLabel>
+            <sortOrder>3</sortOrder>
+        </genAiPluginInstructions>
+        <language>en_US</language>
+        <localActionLinks>
+            <functionName>Create_Keyword_Assignments_179fn0000003srt</functionName>
+        </localActionLinks>
+        <localActionLinks>
+            <functionName>Identify_Keywords_in_Interaction_Summary_179fn0000003srt</functionName>
+        </localActionLinks>
+        <localActionLinks>
+            <functionName>GetRecordDetails_179fn0000003srt</functionName>
+        </localActionLinks>
+        <localActions>
+            <fullName>Identify_Keywords_in_Interaction_Summary_179fn0000003srt</fullName>
+            <description>Analyze an interaction summary for trending keywords.</description>
+            <developerName>Identify_Keywords_in_Interaction_Summary_179fn0000003srt</developerName>
+            <invocationTarget>Identify_Keywords_in_Interaction_Summary</invocationTarget>
+            <invocationTargetType>generatePromptResponse</invocationTargetType>
+            <isConfirmationRequired>false</isConfirmationRequired>
+            <isIncludeInProgressIndicator>true</isIncludeInProgressIndicator>
+            <localDeveloperName>Identify_Keywords_in_Interaction_Summary</localDeveloperName>
+            <masterLabel>Identify Keywords in Interaction Summary</masterLabel>
+            <progressIndicatorMessage>Analyzing</progressIndicatorMessage>
+            <source>Identify_Keywords_in_Interaction_Summary</source>
+        </localActions>
+        <localActions>
+            <fullName>Create_Keyword_Assignments_179fn0000003srt</fullName>
+            <description>Used by the Agent to assign Keyword Assignments identified by the classifier</description>
+            <developerName>Create_Keyword_Assignments_179fn0000003srt</developerName>
+            <invocationTarget>AL_Create_Keyword_Assignments</invocationTarget>
+            <invocationTargetType>flow</invocationTargetType>
+            <isConfirmationRequired>false</isConfirmationRequired>
+            <isIncludeInProgressIndicator>true</isIncludeInProgressIndicator>
+            <localDeveloperName>Create_Keyword_Assignments</localDeveloperName>
+            <masterLabel>Create Keyword Assignments</masterLabel>
+            <progressIndicatorMessage>Tagging</progressIndicatorMessage>
+            <source>Create_Keyword_Assignments</source>
+        </localActions>
+        <localActions>
+            <fullName>GetRecordDetails_179fn0000003srt</fullName>
+            <description>Generates a text blob containing record details, including object fields and values and records from related lists.</description>
+            <developerName>GetRecordDetails_179fn0000003srt</developerName>
+            <invocationTarget>getDataForGrounding</invocationTarget>
+            <invocationTargetType>standardInvocableAction</invocationTargetType>
+            <isConfirmationRequired>false</isConfirmationRequired>
+            <isIncludeInProgressIndicator>true</isIncludeInProgressIndicator>
+            <localDeveloperName>GetRecordDetails</localDeveloperName>
+            <masterLabel>Get Record Details</masterLabel>
+            <progressIndicatorMessage>Getting details</progressIndicatorMessage>
+            <source>EmployeeCopilot__GetRecordDetails</source>
+        </localActions>
+        <localDeveloperName>Interaction_Summary_and_Keyword_Assignment</localDeveloperName>
+        <masterLabel>Interaction Summary and Keyword Assignment</masterLabel>
+        <pluginType>Topic</pluginType>
+        <scope>My job is only to locate interaction summary records, extract relevant keywords from meeting notes, and generate keyword assignment records accurately.</scope>
+    </localTopics>
+    <masterLabel>Agentforce Employee Agent</masterLabel>
+    <plannerActions>
+        <fullName>AnswerQuestionsWithKnowledge_16jfn000000B91Z</fullName>
+        <description>Answers questions about company policies and procedures, troubleshooting steps, or product information. For example: “What is your return policy?” “How do I fix an issue?” or “What features does a product have?”</description>
+        <developerName>AnswerQuestionsWithKnowledge_16jfn000000B91Z</developerName>
+        <invocationTarget>streamKnowledgeSearch</invocationTarget>
+        <invocationTargetType>standardInvocableAction</invocationTargetType>
+        <isConfirmationRequired>false</isConfirmationRequired>
+        <isIncludeInProgressIndicator>true</isIncludeInProgressIndicator>
+        <localDeveloperName>AnswerQuestionsWithKnowledge</localDeveloperName>
+        <masterLabel>Answer Questions with Knowledge</masterLabel>
+        <progressIndicatorMessage>Getting answers</progressIndicatorMessage>
+        <source>EmployeeCopilot__AnswerQuestionsWithKnowledge</source>
+    </plannerActions>
+    <plannerSurfaces>
+        <adaptiveResponseAllowed>true</adaptiveResponseAllowed>
+        <callRecordingAllowed>false</callRecordingAllowed>
+        <surface>SurfaceAction__Messaging</surface>
+        <surfaceType>Messaging</surfaceType>
+    </plannerSurfaces>
+    <plannerType>AiCopilot__ReAct</plannerType>
+</GenAiPlannerBundle>

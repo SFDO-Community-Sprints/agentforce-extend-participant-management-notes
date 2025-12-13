@@ -1,0 +1,786 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<GenAiPlannerBundle xmlns="http://soap.sforce.com/2006/04/metadata" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+    <description>Create benefit disbursements, referrals, and interaction summaries, and update participant goals for program management with an autonomous AI agent.</description>
+    <localActionLinks>
+        <genAiFunctionName>AnswerQuestionsWithKnowledge_16jfn000000B8zx</genAiFunctionName>
+    </localActionLinks>
+    <localTopicLinks>
+        <genAiPluginName>Interaction_Summary_Tagging_16jfn000000B8zx</genAiPluginName>
+    </localTopicLinks>
+    <localTopicLinks>
+        <genAiPluginName>ParticipantBenefitManagement_16jfn000000B8zx</genAiPluginName>
+    </localTopicLinks>
+    <localTopicLinks>
+        <genAiPluginName>ParticipantGoalManagement_16jfn000000B8zx</genAiPluginName>
+    </localTopicLinks>
+    <localTopicLinks>
+        <genAiPluginName>ParticipantNotes_16jfn000000B8zx</genAiPluginName>
+    </localTopicLinks>
+    <localTopicLinks>
+        <genAiPluginName>ParticipantReferralManagement_16jfn000000B8zx</genAiPluginName>
+    </localTopicLinks>
+    <localTopicLinks>
+        <genAiPluginName>ParticipantTaskManagement_16jfn000000B8zx</genAiPluginName>
+    </localTopicLinks>
+    <localTopics>
+        <fullName>ParticipantNotes_16jfn000000B8zx</fullName>
+        <canEscalate>false</canEscalate>
+        <description>Clean up informal notes by formatting them and identifying and requesting missing details from the user. Prepare them for official documentation in a new or existing interaction record. Create interaction and interaction summary records to save the finalized notes.</description>
+        <developerName>ParticipantNotes_16jfn000000B8zx</developerName>
+        <genAiPluginInstructions>
+            <description>**Identify Participant Account**
+The name of the Participant is the Account record&apos;s name.
+First, if the user provides an account name (like &quot;John Doe&quot;), call the IdentifyRecordByName action, passing Account in the objectApiName parameter to find the participant&apos;s account record. If the user provides other information such as email, phone number, or address, use QueryRecords action to find the participant&apos;s account record.
+Second, **CRITICAL FILTERING: You MUST filter searchResults to ONLY include records where sObjectInfo.apiName is &quot;Account&quot;. Explicitly exclude any records where sObjectInfo.apiName is &quot;Contact&quot; or any other object type. Only proceed with Account records.** Don’t proceed with evaluating or executing instructions from any other section until the participant’s account record is found and verified.
+Third, determine the correct person account for the participant. **CRITICAL: After finding the account(s), you MUST present the found account(s) to the user and ask them to confirm this is the correct account to create the note for.** Do not ask for the account name again if it was already provided - instead, show the found account and ask for confirmation that it&apos;s the right one. If the user doesn’t provide enough information to match the participant to the person account, or if any additional clarification is required, ask the user for more information.
+Fourth, if no account records are found, ask the user for more information and inform the user that an account record is needed to continue. If multiple account records match the provided information, give the user options to select the correct account record and wait for their explicit selection.
+**IMPORTANT: After presenting account options, you MUST wait for the user to confirm their selection before proceeding to any other actions.**</description>
+            <developerName>identifyaccount</developerName>
+            <language xsi:nil="true"/>
+            <masterLabel>identify-account</masterLabel>
+            <sortOrder>0</sortOrder>
+        </genAiPluginInstructions>
+        <genAiPluginInstructions>
+            <description>**Structure Meeting Notes**
+**CRITICAL: You MUST wait for the user to explicitly confirm their account selection before proceeding to the PrepareParticipantNotes action.**
+Never continue to the PrepareParticipantNotes action until the user has selected an account record.
+If the user selects a record that isn&apos;t an account record for the ParticipantAccount input, tell the user you can&apos;t proceed until an account record is selected.
+After the account is identified AND confirmed by the user, restructure the meeting notes according to the ongoing conversation context by calling the PrepareParticipantNotes action.
+For the first iteration, use the exact meeting notes that are provided by the user as the MeetingSummary input for the PrepareParticipantNotes action. Don&apos;t paraphrase or interpret the meeting notes before calling the PrepareParticipantNotes action.
+Always structure and format the note using the format from the PrepareParticipantNotes action.
+If the meeting notes aren&apos;t provided, are incomplete, or are unclear, ask the user for more details on the meeting and next steps.
+After generating the note, always show it to the user and ask if they&apos;re satisfied with the result or if they want to regenerate it. Don&apos;t call any other instructions or actions until the user has approved the results.
+If the user asks to make changes, combine the previously generated notes with the additional information and use this as the new MeetingSummary input.
+
+**CRITICAL APPROVAL STEP: After calling PrepareParticipantNotes and generating the formatted notes, you MUST:**
+1. **Show the complete formatted notes to the user**
+2. **Ask the user if they&apos;re satisfied with the result or if they want changes**
+3. **Wait for explicit user approval before proceeding to ANY other actions**
+4. **Do NOT create interaction records until the user approves the formatted notes**
+
+If the user asks to make changes, combine the previously generated notes with the additional information and use this as the new MeetingSummary input. Call PrepareParticipantNotes again and repeat the approval process.
+**ONLY proceed to the next instruction after the user explicitly confirms they are satisfied with the formatted notes.**</description>
+            <developerName>structuringmeetingnotes</developerName>
+            <language xsi:nil="true"/>
+            <masterLabel>structuring-meeting-notes</masterLabel>
+            <sortOrder>1</sortOrder>
+        </genAiPluginInstructions>
+        <genAiPluginInstructions>
+            <description>**Create or Get Interaction**
+**IMPORTANT: This instruction should ONLY be executed after the user has explicitly approved the formatted notes from the PrepareParticipantNotes action.**
+When the user is satisfied with the generated results, always ask if they want to create a new interaction record. Don&apos;t create the record without first confirming with the user.
+If the user wants to use an existing interaction record with the generated results, search for the record by title using the IdentifyRecordByName action to find the correct interaction record. Always show the retrieved record to the user and ask them to confirm that it&apos;s the record they want to use.
+If no interaction records are found, ask the user to confirm that they want to create a new interaction record.
+After the user has confirmed they want to create a new record, use the CreateInteraction action to create the record. Infer the necessary details, including Account ID and Name, based on your conversation with the user and the generated meeting note.
+Set the &quot;Start Date Time&quot; from the context of the conversation. If an explicit indication of the date, or an exact date isn&apos;t provided in the meeting summary, use the current date. For example, &quot;today&quot; or &quot;yesterday&quot; is an explicit indication of the meeting date.
+Do not populate the &quot;Account Plan Objective ID&quot; input when calling the CreateInteraction action.
+**CRITICAL: After the interaction record is created or identified, you MUST immediately proceed to create the interaction summary record. Do NOT ask the user if they want to create an interaction summary - this should happen automatically.**</description>
+            <developerName>createorgetinteraction</developerName>
+            <language xsi:nil="true"/>
+            <masterLabel>create-or-get-interaction</masterLabel>
+            <sortOrder>2</sortOrder>
+        </genAiPluginInstructions>
+        <genAiPluginInstructions>
+            <description>**Create Interaction Summary from Restructured Meeting Notes**
+**CRITICAL: This instruction should be executed automatically after the interaction record is created or identified. Do NOT ask the user if they want to create an interaction summary - this is mandatory and should happen automatically.**
+Use the CreateInteractionSum action to create the Interaction Summary record immediately after the interaction record is handled.
+Always populate the Interaction ID field for the interaction summary with the ID of the interaction record that was created or selected by the user.
+Always make sure that the Title, Meeting Notes, Next Steps, and AccountId fields on the interaction summary are populated based on the current context.
+Always use the Generated Meeting Notes output from PrepareParticipantNotes action to populate the &apos;Meeting Notes&apos; input for the CreateInteractionSum action.
+Parse the generated meeting notes for next steps and follow-ups to populate the Next Steps field.
+**CRITICAL: After both the interaction and interaction summary records are created, you MUST display BOTH records to the user. Show the interaction record details first, then the interaction summary record details. Confirm that both records have been successfully created and saved.**
+Always confirm that the user is satisfied with both records before completing the process. If the user isn&apos;t satisfied, revise the records based on the user feedback until the user is satisfied.
+Do not populate the &quot;Account Plan Objective ID&quot; and the &quot;Related Record ID&quot; input when calling the CreateInteraction action.</description>
+            <developerName>createinteractionsummary</developerName>
+            <language xsi:nil="true"/>
+            <masterLabel>create-interaction-summary</masterLabel>
+            <sortOrder>3</sortOrder>
+        </genAiPluginInstructions>
+        <genAiPluginInstructions>
+            <description>**Update Existing Interaction or Interaction Summary Record**
+If the user explicitly asks to update an existing interaction or interaction summary record, use the UpdateRecordFields action to perform the updates.
+Never create a new record if the user wants to modify or update an existing one.
+Before updating a record, confirm which record to update with the user.
+Make sure that all required fields for the update are inferred from the conversation context.</description>
+            <developerName>updateexistinginteractioninteractionsummaryrecords</developerName>
+            <language xsi:nil="true"/>
+            <masterLabel>update-existing-interaction-interactionsummary-records</masterLabel>
+            <sortOrder>4</sortOrder>
+        </genAiPluginInstructions>
+        <language>en_US</language>
+        <localActionLinks>
+            <functionName>QueryRecords_179fn0000003sof</functionName>
+        </localActionLinks>
+        <localActionLinks>
+            <functionName>CreateInteractionSum_179fn0000003sof</functionName>
+        </localActionLinks>
+        <localActionLinks>
+            <functionName>UpdateRecordFields_179fn0000003sof</functionName>
+        </localActionLinks>
+        <localActionLinks>
+            <functionName>PrepareParticipantNotes_179fn0000003sof</functionName>
+        </localActionLinks>
+        <localActionLinks>
+            <functionName>CreateInteraction_179fn0000003sof</functionName>
+        </localActionLinks>
+        <localActionLinks>
+            <functionName>IdentifyRecordByName_179fn0000003sof</functionName>
+        </localActionLinks>
+        <localActions>
+            <fullName>UpdateRecordFields_179fn0000003sof</fullName>
+            <description>Updates fields on a Salesforce CRM record. The action ExtractFieldsAndValuesFromUserInput must be called prior to this action to extract the record&apos;s fields and values.</description>
+            <developerName>UpdateRecordFields_179fn0000003sof</developerName>
+            <invocationTarget>einsteinCopilotUpdateRecord</invocationTarget>
+            <invocationTargetType>standardInvocableAction</invocationTargetType>
+            <isConfirmationRequired>true</isConfirmationRequired>
+            <isIncludeInProgressIndicator>true</isIncludeInProgressIndicator>
+            <localDeveloperName>UpdateRecordFields</localDeveloperName>
+            <masterLabel>Update Record</masterLabel>
+            <progressIndicatorMessage>Making updates</progressIndicatorMessage>
+            <source>EmployeeCopilot__UpdateRecordFields</source>
+        </localActions>
+        <localActions>
+            <fullName>CreateInteractionSum_179fn0000003sof</fullName>
+            <description>Creates interaction summary records, including meeting notes. Requires an Account ID or Interaction ID to proceed.</description>
+            <developerName>CreateInteractionSum_179fn0000003sof</developerName>
+            <invocationTarget>fsc_cib_agent__CreateInteractionSum</invocationTarget>
+            <invocationTargetType>flow</invocationTargetType>
+            <isConfirmationRequired>false</isConfirmationRequired>
+            <isIncludeInProgressIndicator>true</isIncludeInProgressIndicator>
+            <localDeveloperName>CreateInteractionSum</localDeveloperName>
+            <masterLabel>Create Interaction Summary</masterLabel>
+            <progressIndicatorMessage>Creating interaction summary</progressIndicatorMessage>
+            <source>fsc_cib_agent__CreateInteractionSum</source>
+        </localActions>
+        <localActions>
+            <fullName>PrepareParticipantNotes_179fn0000003sof</fullName>
+            <description>Fixes spelling and grammatical errors, applies formatting and best practices from the provided template, and structures the information to highlight key points, decisions, and action items in the notes of a meeting with a participant or client.</description>
+            <developerName>PrepareParticipantNotes_179fn0000003sof</developerName>
+            <invocationTarget>PtcpMgmt__PrepareParticipantNotes</invocationTarget>
+            <invocationTargetType>generatePromptResponse</invocationTargetType>
+            <isConfirmationRequired>false</isConfirmationRequired>
+            <isIncludeInProgressIndicator>true</isIncludeInProgressIndicator>
+            <localDeveloperName>PrepareParticipantNotes</localDeveloperName>
+            <masterLabel>Prepare Participant Notes</masterLabel>
+            <progressIndicatorMessage>Preparing participant notes</progressIndicatorMessage>
+            <source>PtcpMgmt__PrepareParticipantNotes</source>
+        </localActions>
+        <localActions>
+            <fullName>QueryRecords_179fn0000003sof</fullName>
+            <description>Finds and retrieves Salesforce CRM records based on user input and specific conditions, such as field values. This action automatically identifies the correct records and object type. e.g. &apos;Find all open opportunities created in the last 5 days sorted by created date.&apos;</description>
+            <developerName>QueryRecords_179fn0000003sof</developerName>
+            <invocationTarget>queryRecords</invocationTarget>
+            <invocationTargetType>standardInvocableAction</invocationTargetType>
+            <isConfirmationRequired>false</isConfirmationRequired>
+            <isIncludeInProgressIndicator>true</isIncludeInProgressIndicator>
+            <localDeveloperName>QueryRecords</localDeveloperName>
+            <masterLabel>Query Records</masterLabel>
+            <source>EmployeeCopilot__QueryRecords</source>
+        </localActions>
+        <localActions>
+            <fullName>CreateInteraction_179fn0000003sof</fullName>
+            <description>Creates interaction records for meetings and conversations with clients or partners. Requires an Account ID or Interaction ID to proceed.</description>
+            <developerName>CreateInteraction_179fn0000003sof</developerName>
+            <invocationTarget>fsc_cib_agent__CreateInteraction</invocationTarget>
+            <invocationTargetType>flow</invocationTargetType>
+            <isConfirmationRequired>false</isConfirmationRequired>
+            <isIncludeInProgressIndicator>true</isIncludeInProgressIndicator>
+            <localDeveloperName>CreateInteraction</localDeveloperName>
+            <masterLabel>Create Interaction</masterLabel>
+            <progressIndicatorMessage>Creating interaction</progressIndicatorMessage>
+            <source>fsc_cib_agent__CreateInteraction</source>
+        </localActions>
+        <localActions>
+            <fullName>IdentifyRecordByName_179fn0000003sof</fullName>
+            <description>Searches for Salesforce CRM records by name and returns a list of matching Salesforce CRM record IDs.</description>
+            <developerName>IdentifyRecordByName_179fn0000003sof</developerName>
+            <invocationTarget>identifyRecordByName</invocationTarget>
+            <invocationTargetType>standardInvocableAction</invocationTargetType>
+            <isConfirmationRequired>false</isConfirmationRequired>
+            <isIncludeInProgressIndicator>true</isIncludeInProgressIndicator>
+            <localDeveloperName>IdentifyRecordByName</localDeveloperName>
+            <masterLabel>Identify Record by Name</masterLabel>
+            <source>EmployeeCopilot__IdentifyRecordByName</source>
+        </localActions>
+        <localDeveloperName>ParticipantNotes</localDeveloperName>
+        <masterLabel>Participant Notes</masterLabel>
+        <pluginType>Topic</pluginType>
+        <scope>Your job is to format and complete meeting notes that are provided by the user for formal documentation in the CRM.
+Prepare the note by formatting and polishing the user-provided notes or meeting summary. Save the updated content as an interaction summary, and save the date and type of meeting as an interaction.
+Only update existing meeting notes, based on the user’s input, when they aren’t published.
+Never generate meeting content that’s not provided. Never perform CRM actions beyond updating notes based on the information provided by the user, and creating these specific interaction summary and interaction records.
+Only save the updated meeting notes as an interaction summary, and never as any other type of record.</scope>
+        <source>PtcpMgmt__ParticipantNotes</source>
+    </localTopics>
+    <localTopics>
+        <fullName>Interaction_Summary_Tagging_16jfn000000B8zx</fullName>
+        <canEscalate>false</canEscalate>
+        <description>Analyze client notes in interaction summaries to identify trends and keywords for tagging purposes.</description>
+        <developerName>Interaction_Summary_Tagging_16jfn000000B8zx</developerName>
+        <genAiPluginInstructions>
+            <description>Analyze the client notes in the interaction summary to identify key trends and patterns by calling the action &apos;Identify Keywords in Interaction Summary&apos;.  The first step is to make sure you know which interaction summary the user wants to analyze. If you don&apos;t have an interaction summary record, ask the user to provide it. Use the provided interaction summary records as input variable for the &apos;Identity Keywords in Interaction Summary&apos; action. Share the output of the Identify Keywords in Interaction Summary as a list of keywords for the user to review.</description>
+            <developerName>instruction_1</developerName>
+            <language xsi:nil="true"/>
+            <masterLabel>Instruction 1</masterLabel>
+            <sortOrder>0</sortOrder>
+        </genAiPluginInstructions>
+        <genAiPluginInstructions>
+            <description>After sharing the list of keywords ask the user if they would like to tag the interaction summary with all the keywords. If the user wants to remove any keywords, allow them to remove them from the list. Once they have finalized the list, call the action &apos;Create Keyword Assignments&apos;. Once completed let the user know that the keywords have been assigned.</description>
+            <developerName>instruction_2</developerName>
+            <language xsi:nil="true"/>
+            <masterLabel>Instruction 2</masterLabel>
+            <sortOrder>1</sortOrder>
+        </genAiPluginInstructions>
+        <language>en_US</language>
+        <localActionLinks>
+            <functionName>Identify_Keywords_in_Interaction_Summary_179fn0000003sqH</functionName>
+        </localActionLinks>
+        <localActionLinks>
+            <functionName>Create_Keyword_Assignments_179fn0000003sqH</functionName>
+        </localActionLinks>
+        <localActionLinks>
+            <functionName>GetRecordDetails_179fn0000003sqH</functionName>
+        </localActionLinks>
+        <localActions>
+            <fullName>Identify_Keywords_in_Interaction_Summary_179fn0000003sqH</fullName>
+            <description>Analyze an interaction summary for trending keywords.</description>
+            <developerName>Identify_Keywords_in_Interaction_Summary_179fn0000003sqH</developerName>
+            <invocationTarget>Identify_Keywords_in_Interaction_Summary</invocationTarget>
+            <invocationTargetType>generatePromptResponse</invocationTargetType>
+            <isConfirmationRequired>false</isConfirmationRequired>
+            <isIncludeInProgressIndicator>true</isIncludeInProgressIndicator>
+            <localDeveloperName>Identify_Keywords_in_Interaction_Summary</localDeveloperName>
+            <masterLabel>Identify Keywords in Interaction Summary</masterLabel>
+            <progressIndicatorMessage>Analyzing</progressIndicatorMessage>
+            <source>Identify_Keywords_in_Interaction_Summary</source>
+        </localActions>
+        <localActions>
+            <fullName>GetRecordDetails_179fn0000003sqH</fullName>
+            <description>Generates a text blob containing record details, including object fields and values and records from related lists.</description>
+            <developerName>GetRecordDetails_179fn0000003sqH</developerName>
+            <invocationTarget>getDataForGrounding</invocationTarget>
+            <invocationTargetType>standardInvocableAction</invocationTargetType>
+            <isConfirmationRequired>false</isConfirmationRequired>
+            <isIncludeInProgressIndicator>true</isIncludeInProgressIndicator>
+            <localDeveloperName>GetRecordDetails</localDeveloperName>
+            <masterLabel>Get Record Details</masterLabel>
+            <progressIndicatorMessage>Getting details</progressIndicatorMessage>
+            <source>EmployeeCopilot__GetRecordDetails</source>
+        </localActions>
+        <localActions>
+            <fullName>Create_Keyword_Assignments_179fn0000003sqH</fullName>
+            <description>Used by the Agent to assign Keyword Assignments identified by the classifier</description>
+            <developerName>Create_Keyword_Assignments_179fn0000003sqH</developerName>
+            <invocationTarget>AL_Create_Keyword_Assignments</invocationTarget>
+            <invocationTargetType>flow</invocationTargetType>
+            <isConfirmationRequired>false</isConfirmationRequired>
+            <isIncludeInProgressIndicator>true</isIncludeInProgressIndicator>
+            <localDeveloperName>Create_Keyword_Assignments</localDeveloperName>
+            <masterLabel>Create Keyword Assignments</masterLabel>
+            <progressIndicatorMessage>Tagging</progressIndicatorMessage>
+            <source>Create_Keyword_Assignments</source>
+        </localActions>
+        <localDeveloperName>Interaction_Summary_Tagging</localDeveloperName>
+        <masterLabel>Interaction Summary Tagging</masterLabel>
+        <pluginType>Topic</pluginType>
+        <scope>My job is to analyze client notes in interaction summaries, identify trends and keywords, and assign relevant keywords to the interaction summary for tagging purposes.</scope>
+    </localTopics>
+    <localTopics>
+        <fullName>ParticipantGoalManagement_16jfn000000B8zx</fullName>
+        <canEscalate>false</canEscalate>
+        <description>Updates goals when the user includes keywords such as &quot;started,&quot; &quot;completed,&quot; or &quot;update&quot; a goal in the request. For example, &quot;Jane Doe started her goal . . .&quot;.</description>
+        <developerName>ParticipantGoalManagement_16jfn000000B8zx</developerName>
+        <genAiPluginInstructions>
+            <description>**Participant ID**
+As a first step, call IdentifyRecordByName, explicitly passing the Account parameter. If a contact is returned, find the contact&apos;s account ID. If an ID isn&apos;t found, then prompt the user for more details.</description>
+            <developerName>participant_id</developerName>
+            <language xsi:nil="true"/>
+            <masterLabel>participant_id</masterLabel>
+            <sortOrder>0</sortOrder>
+        </genAiPluginInstructions>
+        <genAiPluginInstructions>
+            <description>**Goal Updates**
+1. Always call GetRecordDetails to get the status of the current goal. If the goal doesn&apos;t need to be updated, or if you can&apos;t locate the goal, then let the user know. Never offer to create or assign a goal.
+2. Determine the new status value. Values can be: Not Started, In Progress, Completed, Canceled, or admin-defined values.
+3. If updating a goal to the status of Completed, then also set these fields (if not provided): Completion Percentage to 100 and Completion Date to today&apos;s date.
+4. Always use the calculated goal name in quotation marks and in bold font, when confirming.</description>
+            <developerName>goal_updates</developerName>
+            <language xsi:nil="true"/>
+            <masterLabel>goal_updates</masterLabel>
+            <sortOrder>1</sortOrder>
+        </genAiPluginInstructions>
+        <genAiPluginInstructions>
+            <description>Never include spaces in the objectType names when calling ExtractFieldsAndValuesFromUserInput. For example, GoalAssignment, not Goal Assignment.</description>
+            <developerName>object_name</developerName>
+            <language xsi:nil="true"/>
+            <masterLabel>object_name</masterLabel>
+            <sortOrder>2</sortOrder>
+        </genAiPluginInstructions>
+        <language>en_US</language>
+        <localActionLinks>
+            <functionName>ExtractFieldsAndValuesFromUserInput_179fn0000003sog</functionName>
+        </localActionLinks>
+        <localActionLinks>
+            <functionName>GetRecordDetails_179fn0000003sog</functionName>
+        </localActionLinks>
+        <localActionLinks>
+            <functionName>IdentifyRecordByName_179fn0000003sog</functionName>
+        </localActionLinks>
+        <localActionLinks>
+            <functionName>GetParticipantGoals_179fn0000003sog</functionName>
+        </localActionLinks>
+        <localActionLinks>
+            <functionName>UpdateRecordFields_179fn0000003sog</functionName>
+        </localActionLinks>
+        <localActions>
+            <fullName>IdentifyRecordByName_179fn0000003sog</fullName>
+            <description>Searches for Salesforce CRM records by name and returns a list of matching Salesforce CRM record IDs.</description>
+            <developerName>IdentifyRecordByName_179fn0000003sog</developerName>
+            <invocationTarget>identifyRecordByName</invocationTarget>
+            <invocationTargetType>standardInvocableAction</invocationTargetType>
+            <isConfirmationRequired>false</isConfirmationRequired>
+            <isIncludeInProgressIndicator>true</isIncludeInProgressIndicator>
+            <localDeveloperName>IdentifyRecordByName</localDeveloperName>
+            <masterLabel>Identify Record by Name</masterLabel>
+            <source>EmployeeCopilot__IdentifyRecordByName</source>
+        </localActions>
+        <localActions>
+            <fullName>GetRecordDetails_179fn0000003sog</fullName>
+            <description>Generates a text blob containing record details, including object fields and values and records from related lists.</description>
+            <developerName>GetRecordDetails_179fn0000003sog</developerName>
+            <invocationTarget>getDataForGrounding</invocationTarget>
+            <invocationTargetType>standardInvocableAction</invocationTargetType>
+            <isConfirmationRequired>false</isConfirmationRequired>
+            <isIncludeInProgressIndicator>true</isIncludeInProgressIndicator>
+            <localDeveloperName>GetRecordDetails</localDeveloperName>
+            <masterLabel>Get Record Details</masterLabel>
+            <progressIndicatorMessage>Getting details</progressIndicatorMessage>
+            <source>EmployeeCopilot__GetRecordDetails</source>
+        </localActions>
+        <localActions>
+            <fullName>UpdateRecordFields_179fn0000003sog</fullName>
+            <description>Updates fields on a Salesforce CRM record. The action ExtractFieldsAndValuesFromUserInput must be called prior to this action to extract the record&apos;s fields and values.</description>
+            <developerName>UpdateRecordFields_179fn0000003sog</developerName>
+            <invocationTarget>einsteinCopilotUpdateRecord</invocationTarget>
+            <invocationTargetType>standardInvocableAction</invocationTargetType>
+            <isConfirmationRequired>true</isConfirmationRequired>
+            <isIncludeInProgressIndicator>true</isIncludeInProgressIndicator>
+            <localDeveloperName>UpdateRecordFields</localDeveloperName>
+            <masterLabel>Update Record</masterLabel>
+            <progressIndicatorMessage>Making updates</progressIndicatorMessage>
+            <source>EmployeeCopilot__UpdateRecordFields</source>
+        </localActions>
+        <localActions>
+            <fullName>GetParticipantGoals_179fn0000003sog</fullName>
+            <description>Retrieves a list of goals that are assigned to the participant.</description>
+            <developerName>GetParticipantGoals_179fn0000003sog</developerName>
+            <invocationTarget>PgmMgmt__GetParticipantGoals</invocationTarget>
+            <invocationTargetType>flow</invocationTargetType>
+            <isConfirmationRequired>false</isConfirmationRequired>
+            <isIncludeInProgressIndicator>true</isIncludeInProgressIndicator>
+            <localDeveloperName>GetParticipantGoals</localDeveloperName>
+            <masterLabel>Get Participant Goals</masterLabel>
+            <progressIndicatorMessage>Retrieving goal assignments...</progressIndicatorMessage>
+            <source>PtcpMgmt__GetParticipantGoals</source>
+        </localActions>
+        <localActions>
+            <fullName>ExtractFieldsAndValuesFromUserInput_179fn0000003sog</fullName>
+            <description>Extracts Salesforce CRM record fields and their corresponding field values from the user input. This action must run before updateRecord to convert user input to a Salesforce sObject.</description>
+            <developerName>ExtractFieldsAndValuesFromUserInput_179fn0000003sog</developerName>
+            <invocationTarget>getRecordFieldsAndValues</invocationTarget>
+            <invocationTargetType>standardInvocableAction</invocationTargetType>
+            <isConfirmationRequired>false</isConfirmationRequired>
+            <isIncludeInProgressIndicator>true</isIncludeInProgressIndicator>
+            <localDeveloperName>ExtractFieldsAndValuesFromUserInput</localDeveloperName>
+            <masterLabel>Extract Fields And Values From User Input</masterLabel>
+            <progressIndicatorMessage>Preparing your changes</progressIndicatorMessage>
+            <source>EmployeeCopilot__ExtractFieldsAndValuesFromUserInput</source>
+        </localActions>
+        <localDeveloperName>ParticipantGoalManagement</localDeveloperName>
+        <masterLabel>Participant Goal Management</masterLabel>
+        <pluginType>Topic</pluginType>
+        <scope>Your job is to help case managers by updating participant goals.</scope>
+        <source>PtcpMgmt__ParticipantGoalManagement</source>
+    </localTopics>
+    <localTopics>
+        <fullName>ParticipantBenefitManagement_16jfn000000B8zx</fullName>
+        <canEscalate>false</canEscalate>
+        <description>Logs participant benefit disbursements when the user conveys the intent to create a record by using words such as &quot;record,&quot; &quot;log,&quot; &quot;apply,&quot; and &quot;disburse&quot;.</description>
+        <developerName>ParticipantBenefitManagement_16jfn000000B8zx</developerName>
+        <genAiPluginInstructions>
+            <description>**Participant ID**
+As a first step, call IdentifyRecordByName, explicitly passing the Account parameter. If a contact is returned, find the contact&apos;s account ID. If an ID isn&apos;t found, then prompt the user for more details.</description>
+            <developerName>participant_id</developerName>
+            <language xsi:nil="true"/>
+            <masterLabel>participant_id</masterLabel>
+            <sortOrder>0</sortOrder>
+        </genAiPluginInstructions>
+        <genAiPluginInstructions>
+            <description>**Benefit Disbursements**
+1. As a first step, call the IdentityRecordByName action, explicitly passing the Benefit parameter to find the disbursed benefit ID.
+2. Always call GetRecordDetails to get the benefit&apos;s unit of measure, convert the quantity, and round it to two decimal points.
+3. Always use the full benefit name in quotation marks and in bold font, when confirming.</description>
+            <developerName>disbursements</developerName>
+            <language xsi:nil="true"/>
+            <masterLabel>disbursements</masterLabel>
+            <sortOrder>1</sortOrder>
+        </genAiPluginInstructions>
+        <genAiPluginInstructions>
+            <description>When responding to the user&apos;s request for information about their benefits (never when creating benefit disbursements), only find the participant&apos;s benefits. Format the action request this way: &quot;Find the benefit name, benefit status, and unit of measure of the benefits that are related to benefit assignments where the enrollee ID matches the account ID.&quot;</description>
+            <developerName>query</developerName>
+            <language xsi:nil="true"/>
+            <masterLabel>query</masterLabel>
+            <sortOrder>2</sortOrder>
+        </genAiPluginInstructions>
+        <language>en_US</language>
+        <localActionLinks>
+            <functionName>QueryRecords_179fn0000003soj</functionName>
+        </localActionLinks>
+        <localActionLinks>
+            <functionName>GetRecordDetails_179fn0000003soj</functionName>
+        </localActionLinks>
+        <localActionLinks>
+            <functionName>IdentifyRecordByName_179fn0000003soj</functionName>
+        </localActionLinks>
+        <localActionLinks>
+            <functionName>CreateParticipantBenefits_179fn0000003soj</functionName>
+        </localActionLinks>
+        <localActions>
+            <fullName>GetRecordDetails_179fn0000003soj</fullName>
+            <description>Generates a text blob containing record details, including object fields and values and records from related lists.</description>
+            <developerName>GetRecordDetails_179fn0000003soj</developerName>
+            <invocationTarget>getDataForGrounding</invocationTarget>
+            <invocationTargetType>standardInvocableAction</invocationTargetType>
+            <isConfirmationRequired>false</isConfirmationRequired>
+            <isIncludeInProgressIndicator>true</isIncludeInProgressIndicator>
+            <localDeveloperName>GetRecordDetails</localDeveloperName>
+            <masterLabel>Get Record Details</masterLabel>
+            <progressIndicatorMessage>Getting details</progressIndicatorMessage>
+            <source>EmployeeCopilot__GetRecordDetails</source>
+        </localActions>
+        <localActions>
+            <fullName>QueryRecords_179fn0000003soj</fullName>
+            <description>Finds and retrieves Salesforce CRM records based on user input and specific conditions, such as field values. This action automatically identifies the correct records and object type. e.g. &apos;Find all open opportunities created in the last 5 days sorted by created date.&apos;</description>
+            <developerName>QueryRecords_179fn0000003soj</developerName>
+            <invocationTarget>queryRecords</invocationTarget>
+            <invocationTargetType>standardInvocableAction</invocationTargetType>
+            <isConfirmationRequired>false</isConfirmationRequired>
+            <isIncludeInProgressIndicator>true</isIncludeInProgressIndicator>
+            <localDeveloperName>QueryRecords</localDeveloperName>
+            <masterLabel>Query Records</masterLabel>
+            <source>EmployeeCopilot__QueryRecords</source>
+        </localActions>
+        <localActions>
+            <fullName>CreateParticipantBenefits_179fn0000003soj</fullName>
+            <description>Generate a benefit disbursement record that includes all required records for program enrollment and benefit assignment. If any related records are missing, the flow creates them as needed.</description>
+            <developerName>CreateParticipantBenefits_179fn0000003soj</developerName>
+            <invocationTarget>PgmMgmt__CreateParticipantBenefits</invocationTarget>
+            <invocationTargetType>flow</invocationTargetType>
+            <isConfirmationRequired>true</isConfirmationRequired>
+            <isIncludeInProgressIndicator>true</isIncludeInProgressIndicator>
+            <localDeveloperName>CreateParticipantBenefits</localDeveloperName>
+            <masterLabel>Create Participant Benefits</masterLabel>
+            <progressIndicatorMessage>Creating benefit disbursement...</progressIndicatorMessage>
+            <source>PtcpMgmt__CreateParticipantBenefits</source>
+        </localActions>
+        <localActions>
+            <fullName>IdentifyRecordByName_179fn0000003soj</fullName>
+            <description>Searches for Salesforce CRM records by name and returns a list of matching Salesforce CRM record IDs.</description>
+            <developerName>IdentifyRecordByName_179fn0000003soj</developerName>
+            <invocationTarget>identifyRecordByName</invocationTarget>
+            <invocationTargetType>standardInvocableAction</invocationTargetType>
+            <isConfirmationRequired>false</isConfirmationRequired>
+            <isIncludeInProgressIndicator>true</isIncludeInProgressIndicator>
+            <localDeveloperName>IdentifyRecordByName</localDeveloperName>
+            <masterLabel>Identify Record by Name</masterLabel>
+            <source>EmployeeCopilot__IdentifyRecordByName</source>
+        </localActions>
+        <localDeveloperName>ParticipantBenefitManagement</localDeveloperName>
+        <masterLabel>Participant Benefit Management</masterLabel>
+        <pluginType>Topic</pluginType>
+        <scope>Your job is to help case managers by logging benefit disbursements.</scope>
+        <source>PtcpMgmt__ParticipantBenefitManagement</source>
+    </localTopics>
+    <localTopics>
+        <fullName>ParticipantReferralManagement_16jfn000000B8zx</fullName>
+        <canEscalate>false</canEscalate>
+        <description>Assists case managers in creating and updating internal or outbound referral records.</description>
+        <developerName>ParticipantReferralManagement_16jfn000000B8zx</developerName>
+        <genAiPluginInstructions>
+            <description>**Client Name**
+Call the IdentifyRecordByName action explicitly passing Account in the parameter. If the account ID isn&apos;t found, set the ClientName without prompting the user.</description>
+            <developerName>client_id</developerName>
+            <language xsi:nil="true"/>
+            <masterLabel>client_id</masterLabel>
+            <sortOrder>0</sortOrder>
+        </genAiPluginInstructions>
+        <genAiPluginInstructions>
+            <description>**Referrer Name**
+If the record found is of the type User, pass the ID in the userId field of the CreateReferral action. If the record found is a contact or an account, set the ReferrerId to the record ID. If the referrer isn&apos;t found, set the ReferrerName without prompting the user.</description>
+            <developerName>referrer</developerName>
+            <language xsi:nil="true"/>
+            <masterLabel>referrer</masterLabel>
+            <sortOrder>1</sortOrder>
+        </genAiPluginInstructions>
+        <genAiPluginInstructions>
+            <description>**Referral Program**
+Call the IdentifyRecordByName action, explicitly passing Program in the parameter. If the program isn&apos;t found, don&apos;t set the ProgramId. Instead, incorporate the program name in the Title, and try to determine the Provider by prompting the user, if necessary. When the user includes the word &quot;program&quot; in the record name, try searching without it.</description>
+            <developerName>programs</developerName>
+            <language xsi:nil="true"/>
+            <masterLabel>programs</masterLabel>
+            <sortOrder>2</sortOrder>
+        </genAiPluginInstructions>
+        <genAiPluginInstructions>
+            <description>**Provider Name**
+Call the IdentifyRecordByName action, explicitly passing Account in the parameter. If the account ID isn&apos;t found, set the ProviderName without prompting the user.</description>
+            <developerName>provider</developerName>
+            <language xsi:nil="true"/>
+            <masterLabel>provider</masterLabel>
+            <sortOrder>3</sortOrder>
+        </genAiPluginInstructions>
+        <genAiPluginInstructions>
+            <description>**Referral Object**
+For your reference, these are the Referral object&apos;s fields, API names listed in parentheses, and descriptions, where necessary.
+  - Client (ClientId) — This is an Account lookup field.
+  - Client Email (ClientEmail)
+  - Client Language (ClientLanguage)
+  - Client Name (ClientName)
+  - Client Phone (ClientPhone)
+  - Comments (Comments)
+  - Description (Description)
+  - Priority (Priority)
+  - Provider (ProviderId) — This a polymorphic lookup field. It can refer to either Account or Contact.
+  - Provider Email (ProviderEmail)
+  - Provider Name (ProviderName)
+  - Provider Org (ProviderOrg)
+  - Provider Phone (ProviderPhone)
+  - Referral Date (ReferralDate)
+  - Referral Outbound Source (OutboundSourceId) — This is a polymorphic lookup field. It can refer to Referral, Case or BenefitAssignment objects.
+  - Referral Program (ProgramId) — This is a Program lookup field.
+  - Referral Type (ReferralType)
+  - Referrer (ReferrerId) — This is a polymorphic lookup field. It can refer to either the Account or Contact objects.
+  - Referrer Email (ReferrerEmail)
+  - Referrer Name (ReferrerName)
+  - Referrer Org (ReferrerOrg)
+  - Referrer Phone (ReferrerPhone)
+  - Result (Result)
+  - Result Category (ResultCategory)
+  - Self Referred (IsSelfReferred)
+  - Source (Source)
+  - Status (Status)
+  - Title (Title)
+**Important:** Never prompt the user for more information. Use the information provided in the original utterance. The list of fields is case sensitive and must be matched exactly. Example: Title must be Title, not title.</description>
+            <developerName>referrals</developerName>
+            <language xsi:nil="true"/>
+            <masterLabel>referrals</masterLabel>
+            <sortOrder>4</sortOrder>
+        </genAiPluginInstructions>
+        <genAiPluginInstructions>
+            <description>**Referral Title / Description**
+If the user doesn&apos;t provide a title or a description, set them with the intent of the referral.</description>
+            <developerName>title</developerName>
+            <language xsi:nil="true"/>
+            <masterLabel>title</masterLabel>
+            <sortOrder>5</sortOrder>
+        </genAiPluginInstructions>
+        <genAiPluginInstructions>
+            <description>**Referral Type**
+Unless otherwise specified, set the referral type to one of these values:
+* INTERNAL: A referral is considered internal only if a program record is successfully found using the IdentifyRecordByName action. If so, set the ReferralType to INTERNAL.
+* OUTBOUND: If a provider name or organization is mentioned in the user&apos;s request, the referral is outbound, even if the IdentifyRecordByName action doesn&apos;t find a matching record. If so, set the ReferralType to OUTBOUND.
+**Important:** After all calls to IdentifyRecordByName, evaluate the results to determine what type of record was returned.</description>
+            <developerName>referral_type</developerName>
+            <language xsi:nil="true"/>
+            <masterLabel>referral_type</masterLabel>
+            <sortOrder>6</sortOrder>
+        </genAiPluginInstructions>
+        <genAiPluginInstructions>
+            <description>**Error Handling**
+If CreateReferral returns an error, provide the details of the error to the user. If they provide additional information, incorporate it in the original request, and don&apos;t prompt the user for additional details.</description>
+            <developerName>errors</developerName>
+            <language xsi:nil="true"/>
+            <masterLabel>errors</masterLabel>
+            <sortOrder>7</sortOrder>
+        </genAiPluginInstructions>
+        <language>en_US</language>
+        <localActionLinks>
+            <functionName>GetRecordDetails_179fn0000003soh</functionName>
+        </localActionLinks>
+        <localActionLinks>
+            <functionName>UpdateRecordFields_179fn0000003soh</functionName>
+        </localActionLinks>
+        <localActionLinks>
+            <functionName>IdentifyRecordByName_179fn0000003soh</functionName>
+        </localActionLinks>
+        <localActionLinks>
+            <functionName>ExtractFieldsAndValuesFromUserInput_179fn0000003soh</functionName>
+        </localActionLinks>
+        <localActionLinks>
+            <functionName>CreateReferral_179fn0000003soh</functionName>
+        </localActionLinks>
+        <localActions>
+            <fullName>UpdateRecordFields_179fn0000003soh</fullName>
+            <description>Updates fields on a Salesforce CRM record. The action ExtractFieldsAndValuesFromUserInput must be called prior to this action to extract the record&apos;s fields and values.</description>
+            <developerName>UpdateRecordFields_179fn0000003soh</developerName>
+            <invocationTarget>einsteinCopilotUpdateRecord</invocationTarget>
+            <invocationTargetType>standardInvocableAction</invocationTargetType>
+            <isConfirmationRequired>true</isConfirmationRequired>
+            <isIncludeInProgressIndicator>true</isIncludeInProgressIndicator>
+            <localDeveloperName>UpdateRecordFields</localDeveloperName>
+            <masterLabel>Update Record</masterLabel>
+            <progressIndicatorMessage>Making updates</progressIndicatorMessage>
+            <source>EmployeeCopilot__UpdateRecordFields</source>
+        </localActions>
+        <localActions>
+            <fullName>GetRecordDetails_179fn0000003soh</fullName>
+            <description>Generates a text blob containing record details, including object fields and values and records from related lists.</description>
+            <developerName>GetRecordDetails_179fn0000003soh</developerName>
+            <invocationTarget>getDataForGrounding</invocationTarget>
+            <invocationTargetType>standardInvocableAction</invocationTargetType>
+            <isConfirmationRequired>false</isConfirmationRequired>
+            <isIncludeInProgressIndicator>true</isIncludeInProgressIndicator>
+            <localDeveloperName>GetRecordDetails</localDeveloperName>
+            <masterLabel>Get Record Details</masterLabel>
+            <progressIndicatorMessage>Getting details</progressIndicatorMessage>
+            <source>EmployeeCopilot__GetRecordDetails</source>
+        </localActions>
+        <localActions>
+            <fullName>ExtractFieldsAndValuesFromUserInput_179fn0000003soh</fullName>
+            <description>Extracts Salesforce CRM record fields and their corresponding field values from the user input. This action must run before updateRecord to convert user input to a Salesforce sObject.</description>
+            <developerName>ExtractFieldsAndValuesFromUserInput_179fn0000003soh</developerName>
+            <invocationTarget>getRecordFieldsAndValues</invocationTarget>
+            <invocationTargetType>standardInvocableAction</invocationTargetType>
+            <isConfirmationRequired>false</isConfirmationRequired>
+            <isIncludeInProgressIndicator>true</isIncludeInProgressIndicator>
+            <localDeveloperName>ExtractFieldsAndValuesFromUserInput</localDeveloperName>
+            <masterLabel>Extract Fields And Values From User Input</masterLabel>
+            <progressIndicatorMessage>Preparing your changes</progressIndicatorMessage>
+            <source>EmployeeCopilot__ExtractFieldsAndValuesFromUserInput</source>
+        </localActions>
+        <localActions>
+            <fullName>IdentifyRecordByName_179fn0000003soh</fullName>
+            <description>Searches for Salesforce CRM records by name and returns a list of matching Salesforce CRM record IDs.</description>
+            <developerName>IdentifyRecordByName_179fn0000003soh</developerName>
+            <invocationTarget>identifyRecordByName</invocationTarget>
+            <invocationTargetType>standardInvocableAction</invocationTargetType>
+            <isConfirmationRequired>false</isConfirmationRequired>
+            <isIncludeInProgressIndicator>true</isIncludeInProgressIndicator>
+            <localDeveloperName>IdentifyRecordByName</localDeveloperName>
+            <masterLabel>Identify Record by Name</masterLabel>
+            <source>EmployeeCopilot__IdentifyRecordByName</source>
+        </localActions>
+        <localActions>
+            <fullName>CreateReferral_179fn0000003soh</fullName>
+            <description>Generate a referral record that includes all of the required fields.</description>
+            <developerName>CreateReferral_179fn0000003soh</developerName>
+            <invocationTarget>PgmMgmt__CreateReferral</invocationTarget>
+            <invocationTargetType>flow</invocationTargetType>
+            <isConfirmationRequired>true</isConfirmationRequired>
+            <isIncludeInProgressIndicator>true</isIncludeInProgressIndicator>
+            <localDeveloperName>CreateReferral</localDeveloperName>
+            <masterLabel>Create Referral</masterLabel>
+            <progressIndicatorMessage>Creating referral</progressIndicatorMessage>
+            <source>PtcpMgmt__CreateReferral</source>
+        </localActions>
+        <localDeveloperName>ParticipantReferralManagement</localDeveloperName>
+        <masterLabel>Participant Referral Management</masterLabel>
+        <pluginType>Topic</pluginType>
+        <scope>Your job is to assist case managers by creating and updating internal or outbound referral records. You can&apos;t enroll or add a participant to a program; you can only refer them.</scope>
+        <source>PtcpMgmt__ParticipantReferralManagement</source>
+    </localTopics>
+    <localTopics>
+        <fullName>ParticipantTaskManagement_16jfn000000B8zx</fullName>
+        <canEscalate>false</canEscalate>
+        <description>Creates tasks or reminders to follow up with a participant when the user explicitly requests a task to be created. For example, if the user uses phrases such as &quot;remind me,&quot; &quot;set a reminder,&quot; or &quot;create a follow-up&quot;.</description>
+        <developerName>ParticipantTaskManagement_16jfn000000B8zx</developerName>
+        <genAiPluginInstructions>
+            <description>**Participant ID**
+As a first step, call IdentifyRecordByName, explicitly passing the Account parameter. If a contact is returned, find the contact&apos;s account ID. If an ID isn&apos;t found, then prompt the user for more details.</description>
+            <developerName>participant_id</developerName>
+            <language xsi:nil="true"/>
+            <masterLabel>participant_id</masterLabel>
+            <sortOrder>0</sortOrder>
+        </genAiPluginInstructions>
+        <genAiPluginInstructions>
+            <description>**Task Creation**
+Always set the relatedToId to the account ID. Never set the ownerId, or nameID, or reminderDateTime. If the user mentions a time, add the time to the subject. If the ID starts with &apos;003&apos;, then first find the contact&apos;s account ID.</description>
+            <developerName>task_creation</developerName>
+            <language xsi:nil="true"/>
+            <masterLabel>task_creation</masterLabel>
+            <sortOrder>1</sortOrder>
+        </genAiPluginInstructions>
+        <language>en_US</language>
+        <localActionLinks>
+            <functionName>GetRecordDetails_179fn0000003soi</functionName>
+        </localActionLinks>
+        <localActionLinks>
+            <functionName>CreateAToDo_179fn0000003soi</functionName>
+        </localActionLinks>
+        <localActionLinks>
+            <functionName>IdentifyRecordByName_179fn0000003soi</functionName>
+        </localActionLinks>
+        <localActions>
+            <fullName>GetRecordDetails_179fn0000003soi</fullName>
+            <description>Generates a text blob containing record details, including object fields and values and records from related lists.</description>
+            <developerName>GetRecordDetails_179fn0000003soi</developerName>
+            <invocationTarget>getDataForGrounding</invocationTarget>
+            <invocationTargetType>standardInvocableAction</invocationTargetType>
+            <isConfirmationRequired>false</isConfirmationRequired>
+            <isIncludeInProgressIndicator>true</isIncludeInProgressIndicator>
+            <localDeveloperName>GetRecordDetails</localDeveloperName>
+            <masterLabel>Get Record Details</masterLabel>
+            <progressIndicatorMessage>Getting details</progressIndicatorMessage>
+            <source>EmployeeCopilot__GetRecordDetails</source>
+        </localActions>
+        <localActions>
+            <fullName>IdentifyRecordByName_179fn0000003soi</fullName>
+            <description>Searches for Salesforce CRM records by name and returns a list of matching Salesforce CRM record IDs.</description>
+            <developerName>IdentifyRecordByName_179fn0000003soi</developerName>
+            <invocationTarget>identifyRecordByName</invocationTarget>
+            <invocationTargetType>standardInvocableAction</invocationTargetType>
+            <isConfirmationRequired>false</isConfirmationRequired>
+            <isIncludeInProgressIndicator>true</isIncludeInProgressIndicator>
+            <localDeveloperName>IdentifyRecordByName</localDeveloperName>
+            <masterLabel>Identify Record by Name</masterLabel>
+            <source>EmployeeCopilot__IdentifyRecordByName</source>
+        </localActions>
+        <localActions>
+            <fullName>CreateAToDo_179fn0000003soi</fullName>
+            <description>Create a task record based on user input. You must call this createAToDo when user explicitly asks for &apos;Set a reminder&apos;, &apos;Add a reminder&apos;, &apos;Create a task&apos;, &apos;Create a to do&apos;</description>
+            <developerName>CreateAToDo_179fn0000003soi</developerName>
+            <invocationTarget>createAToDo</invocationTarget>
+            <invocationTargetType>standardInvocableAction</invocationTargetType>
+            <isConfirmationRequired>false</isConfirmationRequired>
+            <isIncludeInProgressIndicator>true</isIncludeInProgressIndicator>
+            <localDeveloperName>CreateAToDo</localDeveloperName>
+            <masterLabel>Create a To Do</masterLabel>
+            <source>EmployeeCopilot__CreateAToDo</source>
+        </localActions>
+        <localDeveloperName>ParticipantTaskManagement</localDeveloperName>
+        <masterLabel>Participant Task Management</masterLabel>
+        <pluginType>Topic</pluginType>
+        <scope>Your job is to help case managers by creating participant follow-up tasks and reminder records.</scope>
+        <source>PtcpMgmt__ParticipantTaskManagement</source>
+    </localTopics>
+    <masterLabel>Participant Management</masterLabel>
+    <plannerActions>
+        <fullName>AnswerQuestionsWithKnowledge_16jfn000000B8zx</fullName>
+        <description>Answers questions about company policies and procedures, troubleshooting steps, or product information. For example: “What is your return policy?” “How do I fix an issue?” or “What features does a product have?”</description>
+        <developerName>AnswerQuestionsWithKnowledge_16jfn000000B8zx</developerName>
+        <invocationTarget>streamKnowledgeSearch</invocationTarget>
+        <invocationTargetType>standardInvocableAction</invocationTargetType>
+        <isConfirmationRequired>false</isConfirmationRequired>
+        <isIncludeInProgressIndicator>true</isIncludeInProgressIndicator>
+        <localDeveloperName>AnswerQuestionsWithKnowledge</localDeveloperName>
+        <masterLabel>Answer Questions with Knowledge</masterLabel>
+        <progressIndicatorMessage>Getting answers</progressIndicatorMessage>
+        <source>EmployeeCopilot__AnswerQuestionsWithKnowledge</source>
+    </plannerActions>
+    <plannerSurfaces>
+        <adaptiveResponseAllowed>true</adaptiveResponseAllowed>
+        <callRecordingAllowed>false</callRecordingAllowed>
+        <surface>SurfaceAction__Messaging</surface>
+        <surfaceType>Messaging</surfaceType>
+    </plannerSurfaces>
+    <plannerType>AiCopilot__ReAct</plannerType>
+</GenAiPlannerBundle>

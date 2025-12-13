@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Interaction_Summary__c</fullName>
+    <deleteConstraint>SetNull</deleteConstraint>
+    <inlineHelpText>This is the interaction summary that informed which keyword assignment are generated.</inlineHelpText>
+    <label>Interaction Summary</label>
+    <referenceTo>InteractionSummary</referenceTo>
+    <relationshipLabel>Keyword Assignments</relationshipLabel>
+    <relationshipName>Keyword_Assignments</relationshipName>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Lookup</type>
+</CustomField>

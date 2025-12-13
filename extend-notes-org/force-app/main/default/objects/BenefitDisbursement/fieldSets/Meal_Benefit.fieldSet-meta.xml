@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<FieldSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Meal_Benefit</fullName>
+    <description>Collect additional information when logging Benefit Disbursements of a meal distribution</description>
+    <displayedFields>
+        <field>Meal_Type__c</field>
+        <isFieldManaged>false</isFieldManaged>
+        <isRequired>false</isRequired>
+    </displayedFields>
+    <label>Meal Benefit</label>
+</FieldSet>

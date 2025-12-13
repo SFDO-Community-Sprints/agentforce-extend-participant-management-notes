@@ -1,0 +1,16 @@
+{
+  "required" : [ "participantId" ],
+  "unevaluatedProperties" : false,
+  "properties" : {
+    "participantId" : {
+      "title" : "{!$Label.GetParticipantGoalsAction.ParticipantIdTitle}",
+      "description" : "{!$Label.GetParticipantGoalsAction.ParticipantIdDescription}",
+      "lightning:type" : "lightning__recordIdType",
+      "einstein:description" : "The 18-digit account ID for the participant.",
+      "lightning:isPII" : false,
+      "copilotAction:isUserInput" : true
+    }
+  },
+  "lightning:type" : "lightning__objectType",
+  "lightning:textIndexed" : true
+}

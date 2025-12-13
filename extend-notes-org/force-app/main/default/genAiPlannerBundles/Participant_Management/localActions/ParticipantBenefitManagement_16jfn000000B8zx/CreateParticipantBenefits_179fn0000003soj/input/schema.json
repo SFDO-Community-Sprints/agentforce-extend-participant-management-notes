@@ -1,0 +1,41 @@
+{
+  "required" : [ "benefitId", "disbursementDate", "disbursementQuantity", "participantId" ],
+  "unevaluatedProperties" : false,
+  "properties" : {
+    "participantId" : {
+      "title" : "{!$Label.CreateParticipantBenefitsAction.ParticipantIdTitle}",
+      "description" : "{!$Label.CreateParticipantBenefitsAction.ParticipantIdDescription}",
+      "lightning:type" : "lightning__recordIdType",
+      "einstein:description" : "The 18-digit account ID for the participant who is receiving the benefit disbursement.",
+      "lightning:isPII" : false,
+      "copilotAction:isUserInput" : true
+    },
+    "benefitId" : {
+      "title" : "{!$Label.CreateParticipantBenefitsAction.BenefitIdTitle}",
+      "description" : "{!$Label.CreateParticipantBenefitsAction.BenefitIdDescription}",
+      "lightning:type" : "lightning__recordIdType",
+      "einstein:description" : "The 18-digit benefit ID for the benefit being disbursed.",
+      "lightning:isPII" : false,
+      "copilotAction:isUserInput" : true
+    },
+    "disbursementDate" : {
+      "title" : "{!$Label.CreateParticipantBenefitsAction.DisbursementDateTitle}",
+      "description" : "{!$Label.CreateParticipantBenefitsAction.DisbursementDateDescription}",
+      "lightning:type" : "lightning__dateTimeStringType",
+      "einstein:description" : "The date and time when the benefits were disbursed. The date is extracted from the utterance, otherwise default to today’s date.",
+      "lightning:isPII" : false,
+      "copilotAction:isUserInput" : true
+    },
+    "disbursementQuantity" : {
+      "title" : "{!$Label.CreateParticipantBenefitsAction.DisbursementQuantityTitle}",
+      "description" : "{!$Label.CreateParticipantBenefitsAction.DisbursementQuantityDescription}",
+      "multipleOf" : 1.0E-34,
+      "lightning:type" : "lightning__numberType",
+      "einstein:description" : "The number of benefits that have been disbursed to the participant. The unit of measure can vary for benefits, so this number could represent hours, dollars, etc. Call GetRecordDetails to get the benefit's unit of measure, convert the quantity, and round it to 2 decimal points.",
+      "lightning:isPII" : false,
+      "copilotAction:isUserInput" : true
+    }
+  },
+  "lightning:type" : "lightning__objectType",
+  "lightning:textIndexed" : true
+}
